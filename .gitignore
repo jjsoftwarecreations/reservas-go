@@ -1,0 +1,10 @@
+# Ejecutables
+/reservas-go
+*.exe
+
+# Configuración local
+.env
+
+# Editores
+.vscode/
+.idea/
