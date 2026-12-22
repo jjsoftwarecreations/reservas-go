@@ -1,0 +1,23 @@
+name: pruebas
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    services:
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: Solo-para-pruebas-1
+        ports: ["1433:1433"]
+    env:
+      SQLSERVER_DSN_PRUEBAS: sqlserver://sa:Solo-para-pruebas-1@localhost:1433?database=tempdb&encrypt=disable
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - run: go vet ./...
+      - run: go test -race -v ./...
