@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reservas</title>
+<style>
+:root{--tinta:#10262b;--suave:#5b7076;--linea:#d9e3e5;--fondo:#f1f6f6;--papel:#fff;--marca:#0b5563;
+  --airbnb:#d9485f;--booking:#2b62c4;--directo:#1f8a5f}
+*{box-sizing:border-box;margin:0}
+body{font:16px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;color:var(--tinta);background:var(--fondo)}
+main{max-width:1180px;margin:0 auto;padding:28px 24px 64px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:26px}
+h1{font-size:30px;letter-spacing:-.02em} h2{font-size:18px;letter-spacing:-.01em}
+button,input,select{font:inherit;color:inherit}
+.boton{border:1px solid var(--marca);background:var(--marca);color:#fff;font-weight:600;padding:10px 18px;border-radius:9px;cursor:pointer}
+.boton.claro{background:transparent;color:var(--marca)} .boton:hover{filter:brightness(1.12)} .boton:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #7cc4d1;outline-offset:2px}
+.cifras{display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid var(--linea);margin-bottom:30px}
+.cifras div{padding:16px 20px} .cifras div+div{border-left:1px solid var(--linea)} .cifras dt{color:var(--suave);font-size:14px}
+.cifras dd{margin:2px 0 0;font-size:27px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.bloque{background:var(--papel);border:1px solid var(--linea);border-radius:14px;padding:20px 22px;margin-bottom:22px}
+.cabeza{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.leyenda{display:flex;gap:16px;font-size:14px;color:var(--suave)} .leyenda span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--c)}
+.cinta{overflow-x:auto;padding-bottom:6px} .dias{position:relative;height:116px;min-width:1090px}
+.dia{position:absolute;top:22px;bottom:0;border-left:1px solid #edf2f3} .dia.lunes{border-color:#c6d5d8}
+.semana{position:absolute;top:0;font-size:13px;color:var(--suave);white-space:nowrap}
+.hoy{position:absolute;top:22px;bottom:0;width:2px;background:var(--tinta)} .hoy::before{content:"hoy";position:absolute;top:-1px;left:6px;font-size:13px;font-weight:600}
+.estadia{position:absolute;top:52px;height:44px;border-radius:9px;color:#fff;font-size:13px;font-weight:600;padding:4px 7px;overflow:hidden;white-space:nowrap;line-height:1.35;background:var(--c);container-type:inline-size}
+.estadia b,.estadia small{display:block;overflow:hidden;text-overflow:ellipsis} .estadia b{font-weight:600} .estadia small{font-weight:500;font-size:12px}
+table{width:100%;border-collapse:collapse} th{font-size:14px;font-weight:500;color:var(--suave);text-align:left;padding:0 12px 9px 0}
+td{border-top:1px solid var(--linea);padding:12px 12px 12px 0;vertical-align:middle} td small{color:var(--suave);display:block}
+.num{text-align:right;font-variant-numeric:tabular-nums} td.num{font-weight:600}
+.canal::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;background:var(--c)} .quitar{border:0;background:none;color:#a43345;cursor:pointer;padding:6px;border-radius:6px} .quitar:hover{background:#fbe9ec}
+dialog{border:0;border-radius:16px;padding:26px;width:min(480px,calc(100vw - 32px));margin:auto;box-shadow:0 30px 80px rgba(10,40,48,.35)} dialog::backdrop{background:rgba(10,35,42,.5)}
+form{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px} label{font-size:14px;color:var(--suave);display:grid;gap:5px}
+label.ancho,.pie,.error{grid-column:1/-1} input:not([type=checkbox]),select{border:1px solid #b9cacd;border-radius:8px;padding:10px 11px;width:100%;background:#fff;color:var(--tinta)}
+label.marca{display:flex;align-items:center;gap:9px;align-self:end;padding-bottom:11px} label.marca input{width:18px;height:18px}
+.pie{display:flex;justify-content:flex-end;gap:10px;margin-top:6px} .error{color:#a43345;font-weight:600;min-height:1.4em}
+#aviso{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:var(--tinta);color:#fff;padding:11px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:.25s} #aviso.ver{opacity:1;transform:translate(-50%,0)}
+.vacio{color:var(--suave);padding:22px 0}
+@media (max-width:760px){.cifras{grid-template-columns:1fr 1fr}.cifras div:nth-child(3){border-left:0}.cifras div:nth-child(n+3){border-top:1px solid var(--linea)}.oculta{display:none}main{padding:20px 14px 48px}.bloque{padding:16px 14px}
+  td,th{padding-right:8px}td{font-size:15px}td:nth-child(2){font-size:14px}.quitar{padding:6px 0}td small{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Reservas</h1>
+    <div><button class="boton claro" id="reporte">Descargar reporte</button> <button class="boton" id="nueva">Nueva reserva</button></div>
+  </header>
+
+  <dl class="cifras">
+    <div><dt>Reservas</dt><dd id="c-total">0</dd></div>
+    <div><dt>Ingreso bruto</dt><dd id="c-bruto">$0,00</dd></div>
+    <div><dt>Comisión de canales</dt><dd id="c-comision">$0,00</dd></div>
+    <div><dt>Ganancia neta</dt><dd id="c-neto">$0,00</dd></div>
+  </dl>
+
+  <section class="bloque">
+    <div class="cabeza"><h2>Ocupación</h2><div class="leyenda"><span style="--c:var(--airbnb)">Airbnb</span><span style="--c:var(--booking)">Booking</span><span style="--c:var(--directo)">Directo</span></div></div>
+    <div class="cinta" tabindex="0" aria-label="Calendario de ocupación"><div class="dias" id="dias"></div></div>
+  </section>
+
+  <section class="bloque">
+    <div class="cabeza"><h2>Detalle</h2></div>
+    <table><thead><tr><th>Huésped</th><th>Fechas</th><th class="oculta">Personas</th><th class="oculta">Canal</th><th class="num">Ganancia</th><th></th></tr></thead><tbody id="filas"></tbody></table>
+  </section>
+</main>
+
+<dialog id="dialogo">
+  <h2>Nueva reserva</h2>
+  <form id="formulario">
+    <label class="ancho">Nombre del huésped<input name="huesped" required maxlength="100"></label>
+    <label class="ancho">Correo<input name="email" type="email" maxlength="100"></label>
+    <label>Ingreso<input name="fecha_ingreso" type="date" required></label>
+    <label>Salida<input name="fecha_salida" type="date" required></label>
+    <label>Precio total (USD)<input name="precio" type="number" min="0" step="0.01" required></label>
+    <label>Canal<select name="canal" id="canales"></select></label>
+    <label>Personas<input name="personas" type="number" min="1" value="2" required></label>
+    <label class="marca"><input name="mascotas" type="checkbox">Viene con mascota</label>
+    <p class="error" id="error" role="alert"></p>
+    <div class="pie"><button type="button" class="boton claro" id="cancelar">Cancelar</button><button class="boton">Guardar</button></div>
+  </form>
+</dialog>
+<div id="aviso" role="status"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const DIA = 86400000, ANTES = 10, TOTAL = 46; // días que muestra el calendario
+const dinero = n => '$' + n.toLocaleString('es-EC', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const fecha = t => new Date(t + 'T00:00:00Z');
+const corta = t => fecha(t).toLocaleDateString('es-EC', {day: 'numeric', month: 'short', timeZone: 'UTC'});
+const color = canal => `var(--${canal.toLowerCase()})`;
+
+// Crea elementos con texto plano: lo que escribe un huésped nunca se interpreta como HTML.
+function crear(etiqueta, texto = '', clase = '') {
+  const e = document.createElement(etiqueta);
+  e.textContent = texto;
+  if (clase) e.className = clase;
+  return e;
+}
+
+function avisar(texto) {
+  $('aviso').textContent = texto;
+  $('aviso').classList.add('ver');
+  clearTimeout(avisar.t);
+  avisar.t = setTimeout(() => $('aviso').classList.remove('ver'), 3200);
+}
+
+async function pedir(ruta, opciones) {
+  const r = await fetch('/api' + ruta, opciones);
+  const cuerpo = r.headers.get('Content-Type')?.includes('json') ? await r.json() : null;
+  if (!r.ok) throw new Error(cuerpo?.error || 'No se pudo conectar con el servidor');
+  return cuerpo;
+}
+
+function dibujarCinta(lista) {
+  const ahora = new Date(), hoy = Date.UTC(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());
+  const inicio = hoy - ANTES * DIA, ancho = 100 / TOTAL, caja = $('dias');
+  caja.replaceChildren();
+  for (let i = 0; i < TOTAL; i++) {
+    const d = new Date(inicio + i * DIA), lunes = d.getUTCDay() === 1;
+    const e = crear('div', '', 'dia' + (lunes ? ' lunes' : ''));
+    e.style.left = i * ancho + '%';
+    caja.append(e);
+    if (!lunes || i > TOTAL - 3) continue;
+    const texto = crear('span', corta(d.toISOString().slice(0, 10)), 'semana');
+    texto.style.left = i * ancho + '%';
+    caja.append(texto);
+  }
+  const marca = crear('div', '', 'hoy');
+  marca.style.left = ANTES * ancho + '%';
+  caja.append(marca);
+  for (const r of lista) {
+    const a = Math.max(0, (fecha(r.fecha_ingreso) - inicio) / DIA), b = Math.min(TOTAL, (fecha(r.fecha_salida) - inicio) / DIA);
+    if (b <= 0 || a >= TOTAL) continue;
+    const e = crear('div', '', 'estadia'), noches = (fecha(r.fecha_salida) - fecha(r.fecha_ingreso)) / DIA;
+    const cabe = b - a >= 3; // una estadía corta solo muestra el primer nombre
+    e.append(crear('b', cabe ? r.huesped : r.huesped.split(' ')[0]));
+    if (cabe) e.append(crear('small', noches + ' noches'));
+    e.style.cssText = `left:calc(${a * ancho}% + 2px);width:calc(${(b - a) * ancho}% - 4px);--c:${color(r.canal)}`;
+    e.title = `${r.huesped}: ${corta(r.fecha_ingreso)} al ${corta(r.fecha_salida)} por ${r.canal}`;
+    caja.append(e);
+  }
+}
+
+function dibujarTabla(lista) {
+  $('filas').replaceChildren(...lista.map(r => {
+    const f = document.createElement('tr');
+    const quien = crear('td', r.huesped); quien.append(crear('small', r.email));
+    const canal = crear('td', '', 'oculta'), c = crear('span', r.canal, 'canal');
+    c.style.setProperty('--c', color(r.canal)); canal.append(c);
+    const accion = document.createElement('td'), b = crear('button', 'Eliminar', 'quitar');
+    b.setAttribute('aria-label', 'Eliminar la reserva de ' + r.huesped);
+    b.onclick = () => eliminar(r);
+    accion.append(b); accion.className = 'num';
+    f.append(quien, crear('td', corta(r.fecha_ingreso) + ' a ' + corta(r.fecha_salida)),
+      crear('td', r.personas + (r.mascotas ? ' y mascota' : ''), 'oculta'), canal, crear('td', dinero(r.ganancia_neta), 'num'), accion);
+    return f;
+  }));
+  if (!lista.length) {
+    const c = crear('td', 'Todavía no hay reservas. Agrega la primera con «Nueva reserva».', 'vacio');
+    c.colSpan = 6;
+    const f = document.createElement('tr'); f.append(c); $('filas').append(f);
+  }
+}
+
+async function cargar() {
+  try {
+    const [lista, k] = await Promise.all([pedir('/reservas'), pedir('/kpis')]);
+    $('c-total').textContent = k.total_reservas;
+    $('c-bruto').textContent = dinero(k.ingreso_bruto);
+    $('c-comision').textContent = dinero(k.ingreso_bruto - k.ganancia_neta);
+    $('c-neto').textContent = dinero(k.ganancia_neta);
+    dibujarCinta(lista); dibujarTabla(lista);
+  } catch (e) { avisar(e.message); }
+}
+
+async function eliminar(r) {
+  if (!confirm(`¿Eliminar la reserva de ${r.huesped}?`)) return;
+  try { await pedir('/reservas/' + r.id, {method: 'DELETE'}); avisar('Reserva eliminada'); cargar(); }
+  catch (e) { avisar(e.message); }
+}
+
+$('nueva').onclick = () => { $('error').textContent = ''; $('dialogo').showModal(); };
+$('cancelar').onclick = () => $('dialogo').close();
+$('formulario').onsubmit = async ev => {
+  ev.preventDefault();
+  const d = new FormData(ev.target);
+  const datos = {...Object.fromEntries(d), personas: +d.get('personas'), precio: +d.get('precio'), mascotas: d.has('mascotas')};
+  try {
+    await pedir('/reservas', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(datos)});
+    ev.target.reset(); $('dialogo').close(); avisar('Reserva guardada'); cargar();
+  } catch (e) { $('error').textContent = e.message[0].toUpperCase() + e.message.slice(1); }
+};
+
+// El reporte se prepara en segundo plano: se pide, se consulta hasta que esté y se descarga.
+$('reporte').onclick = async ev => {
+  ev.target.disabled = true;
+  try {
+    const {id} = await pedir('/reportes', {method: 'POST'});
+    for (let i = 0; i < 50; i++) {
+      const r = await fetch('/api/reportes/' + id);
+      if (r.status === 200) { location.href = '/api/reportes/' + id; return; }
+      if (r.status !== 202) throw new Error('No se pudo generar el reporte');
+      await new Promise(ok => setTimeout(ok, 200));
+    }
+    throw new Error('El reporte está tardando demasiado');
+  } catch (e) { avisar(e.message); } finally { ev.target.disabled = false; }
+};
+
+pedir('/canales').then(c => $('canales').append(...c.map(n => new Option(n, n)))).catch(() => {});
+cargar();
+</script>
+</body>
+</html>
