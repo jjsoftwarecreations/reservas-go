@@ -91,4 +91,4 @@ REST API and web dashboard for managing bookings of a rental property sold throu
 
 ---
 
-© 2026 JJ Software Creations. Código abierto con [licencia MIT](LICENSE).
+© 2026 JJ Software Creations. Código publicado como muestra de trabajo. Todos los derechos reservados.
